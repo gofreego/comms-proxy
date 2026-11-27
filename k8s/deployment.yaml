@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: comms-proxy
-          image: ghcr.io/gofreego/comms-proxy:pilot-3bcdfbb
+          image: ghcr.io/gofreego/comms-proxy:pilot-78c20f3
           imagePullPolicy: Always
           command:
             - /app/application
