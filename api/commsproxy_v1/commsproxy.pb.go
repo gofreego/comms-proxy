@@ -28,7 +28,7 @@ const file_proto_commsproxy_v1_commsproxy_proto_rawDesc = "" +
 	"\n" +
 	"$proto/commsproxy_v1/commsproxy.proto\x12\rcommsproxy_v1\x1a\x1cgoogle/api/annotations.proto\x1a.protoc-gen-openapiv2/options/annotations.proto\x1a&proto/commsproxy_v1/notification.proto2K\n" +
 	"\bNotifier\x12?\n" +
-	"\x04Send\x12\x1a.commsproxy_v1.SendRequest\x1a\x1b.commsproxy_v1.SendResponse2\xe6\x06\n" +
+	"\x04Send\x12\x1a.commsproxy_v1.SendRequest\x1a\x1b.commsproxy_v1.SendResponse2\xb4\v\n" +
 	"\x05Inbox\x12\xd4\x01\n" +
 	"\x11ListNotifications\x12'.commsproxy_v1.ListNotificationsRequest\x1a(.commsproxy_v1.ListNotificationsResponse\"l\x92AD\n" +
 	"\x05Inbox\x12\x15List my notifications\x1a$Newest first, with the unread count.\x82\xd3\xe4\x93\x02\x1f\x12\x1d/comms-proxy/v1/notifications\x12\xba\x01\n" +
@@ -37,8 +37,12 @@ const file_proto_commsproxy_v1_commsproxy_proto_rawDesc = "" +
 	"\x14MarkNotificationRead\x12*.commsproxy_v1.MarkNotificationReadRequest\x1a\x1f.commsproxy_v1.MarkReadResponse\"\x97\x01\x92Ab\n" +
 	"\x05Inbox\x12\x18Mark a notification read\x1a?No-op if it's already read. NOT_FOUND unless it's the caller's.\x82\xd3\xe4\x93\x02,:\x01*\"'/comms-proxy/v1/notifications/{id}/read\x12\xc8\x01\n" +
 	"\x18MarkAllNotificationsRead\x12..commsproxy_v1.MarkAllNotificationsReadRequest\x1a\x1f.commsproxy_v1.MarkReadResponse\"[\x92A'\n" +
-	"\x05Inbox\x12\x1eMark all my notifications read\x82\xd3\xe4\x93\x02+:\x01*\"&/comms-proxy/v1/notifications/read-allB\xb3\x01\x92A\x9e\x01\x12\x9b\x01\n" +
-	"\vcomms-proxy\x12\x86\x01Sends notifications over one or more channels (in-app today; push, SMS, WhatsApp and email later) and serves each user's in-app inbox.2\x031.0Z\x0f./commsproxy_v1b\x06proto3"
+	"\x05Inbox\x12\x1eMark all my notifications read\x82\xd3\xe4\x93\x02+:\x01*\"&/comms-proxy/v1/notifications/read-all\x12\xca\x02\n" +
+	"\x0eRegisterDevice\x12$.commsproxy_v1.RegisterDeviceRequest\x1a\x1d.commsproxy_v1.DeviceResponse\"\xf2\x01\x92A\xcc\x01\n" +
+	"\aDevices\x12%Get push notifications on this device\x1a\x99\x01Saves the device's push token for the calling profile. A token is one device: registering it again (e.g. after switching profile) moves it to the caller.\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/comms-proxy/v1/devices\x12\xfe\x01\n" +
+	"\x10UnregisterDevice\x12&.commsproxy_v1.UnregisterDeviceRequest\x1a\x1d.commsproxy_v1.DeviceResponse\"\xa2\x01\x92Ar\n" +
+	"\aDevices\x12&Stop push notifications on this device\x1a?On sign-out. No-op if the token isn't registered to the caller.\x82\xd3\xe4\x93\x02':\x01*\"\"/comms-proxy/v1/devices/unregisterB\xb6\x01\x92A\xa1\x01\x12\x9e\x01\n" +
+	"\vcomms-proxy\x12\x89\x01Sends notifications over one or more channels (in-app and push today; SMS, WhatsApp and email later) and serves each user's in-app inbox.2\x031.0Z\x0f./commsproxy_v1b\x06proto3"
 
 var file_proto_commsproxy_v1_commsproxy_proto_goTypes = []any{
 	(*SendRequest)(nil),                     // 0: commsproxy_v1.SendRequest
@@ -46,27 +50,34 @@ var file_proto_commsproxy_v1_commsproxy_proto_goTypes = []any{
 	(*GetUnreadCountRequest)(nil),           // 2: commsproxy_v1.GetUnreadCountRequest
 	(*MarkNotificationReadRequest)(nil),     // 3: commsproxy_v1.MarkNotificationReadRequest
 	(*MarkAllNotificationsReadRequest)(nil), // 4: commsproxy_v1.MarkAllNotificationsReadRequest
-	(*SendResponse)(nil),                    // 5: commsproxy_v1.SendResponse
-	(*ListNotificationsResponse)(nil),       // 6: commsproxy_v1.ListNotificationsResponse
-	(*GetUnreadCountResponse)(nil),          // 7: commsproxy_v1.GetUnreadCountResponse
-	(*MarkReadResponse)(nil),                // 8: commsproxy_v1.MarkReadResponse
+	(*RegisterDeviceRequest)(nil),           // 5: commsproxy_v1.RegisterDeviceRequest
+	(*UnregisterDeviceRequest)(nil),         // 6: commsproxy_v1.UnregisterDeviceRequest
+	(*SendResponse)(nil),                    // 7: commsproxy_v1.SendResponse
+	(*ListNotificationsResponse)(nil),       // 8: commsproxy_v1.ListNotificationsResponse
+	(*GetUnreadCountResponse)(nil),          // 9: commsproxy_v1.GetUnreadCountResponse
+	(*MarkReadResponse)(nil),                // 10: commsproxy_v1.MarkReadResponse
+	(*DeviceResponse)(nil),                  // 11: commsproxy_v1.DeviceResponse
 }
 var file_proto_commsproxy_v1_commsproxy_proto_depIdxs = []int32{
-	0, // 0: commsproxy_v1.Notifier.Send:input_type -> commsproxy_v1.SendRequest
-	1, // 1: commsproxy_v1.Inbox.ListNotifications:input_type -> commsproxy_v1.ListNotificationsRequest
-	2, // 2: commsproxy_v1.Inbox.GetUnreadCount:input_type -> commsproxy_v1.GetUnreadCountRequest
-	3, // 3: commsproxy_v1.Inbox.MarkNotificationRead:input_type -> commsproxy_v1.MarkNotificationReadRequest
-	4, // 4: commsproxy_v1.Inbox.MarkAllNotificationsRead:input_type -> commsproxy_v1.MarkAllNotificationsReadRequest
-	5, // 5: commsproxy_v1.Notifier.Send:output_type -> commsproxy_v1.SendResponse
-	6, // 6: commsproxy_v1.Inbox.ListNotifications:output_type -> commsproxy_v1.ListNotificationsResponse
-	7, // 7: commsproxy_v1.Inbox.GetUnreadCount:output_type -> commsproxy_v1.GetUnreadCountResponse
-	8, // 8: commsproxy_v1.Inbox.MarkNotificationRead:output_type -> commsproxy_v1.MarkReadResponse
-	8, // 9: commsproxy_v1.Inbox.MarkAllNotificationsRead:output_type -> commsproxy_v1.MarkReadResponse
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: commsproxy_v1.Notifier.Send:input_type -> commsproxy_v1.SendRequest
+	1,  // 1: commsproxy_v1.Inbox.ListNotifications:input_type -> commsproxy_v1.ListNotificationsRequest
+	2,  // 2: commsproxy_v1.Inbox.GetUnreadCount:input_type -> commsproxy_v1.GetUnreadCountRequest
+	3,  // 3: commsproxy_v1.Inbox.MarkNotificationRead:input_type -> commsproxy_v1.MarkNotificationReadRequest
+	4,  // 4: commsproxy_v1.Inbox.MarkAllNotificationsRead:input_type -> commsproxy_v1.MarkAllNotificationsReadRequest
+	5,  // 5: commsproxy_v1.Inbox.RegisterDevice:input_type -> commsproxy_v1.RegisterDeviceRequest
+	6,  // 6: commsproxy_v1.Inbox.UnregisterDevice:input_type -> commsproxy_v1.UnregisterDeviceRequest
+	7,  // 7: commsproxy_v1.Notifier.Send:output_type -> commsproxy_v1.SendResponse
+	8,  // 8: commsproxy_v1.Inbox.ListNotifications:output_type -> commsproxy_v1.ListNotificationsResponse
+	9,  // 9: commsproxy_v1.Inbox.GetUnreadCount:output_type -> commsproxy_v1.GetUnreadCountResponse
+	10, // 10: commsproxy_v1.Inbox.MarkNotificationRead:output_type -> commsproxy_v1.MarkReadResponse
+	10, // 11: commsproxy_v1.Inbox.MarkAllNotificationsRead:output_type -> commsproxy_v1.MarkReadResponse
+	11, // 12: commsproxy_v1.Inbox.RegisterDevice:output_type -> commsproxy_v1.DeviceResponse
+	11, // 13: commsproxy_v1.Inbox.UnregisterDevice:output_type -> commsproxy_v1.DeviceResponse
+	7,  // [7:14] is the sub-list for method output_type
+	0,  // [0:7] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_proto_commsproxy_v1_commsproxy_proto_init() }

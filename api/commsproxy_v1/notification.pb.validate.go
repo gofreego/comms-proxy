@@ -1609,3 +1609,364 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = MarkReadResponseValidationError{}
+
+// Validate checks the field values on RegisterDeviceRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RegisterDeviceRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RegisterDeviceRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RegisterDeviceRequestMultiError, or nil if none found.
+func (m *RegisterDeviceRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RegisterDeviceRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if utf8.RuneCountInString(m.GetApp()) > 50 {
+		err := RegisterDeviceRequestValidationError{
+			field:  "App",
+			reason: "value length must be at most 50 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if l := utf8.RuneCountInString(m.GetToken()); l < 1 || l > 4096 {
+		err := RegisterDeviceRequestValidationError{
+			field:  "Token",
+			reason: "value length must be between 1 and 4096 runes, inclusive",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if _, ok := DevicePlatform_name[int32(m.GetPlatform())]; !ok {
+		err := RegisterDeviceRequestValidationError{
+			field:  "Platform",
+			reason: "value must be one of the defined enum values",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if len(errors) > 0 {
+		return RegisterDeviceRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RegisterDeviceRequestMultiError is an error wrapping multiple validation
+// errors returned by RegisterDeviceRequest.ValidateAll() if the designated
+// constraints aren't met.
+type RegisterDeviceRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RegisterDeviceRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RegisterDeviceRequestMultiError) AllErrors() []error { return m }
+
+// RegisterDeviceRequestValidationError is the validation error returned by
+// RegisterDeviceRequest.Validate if the designated constraints aren't met.
+type RegisterDeviceRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RegisterDeviceRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RegisterDeviceRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RegisterDeviceRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RegisterDeviceRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RegisterDeviceRequestValidationError) ErrorName() string {
+	return "RegisterDeviceRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RegisterDeviceRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRegisterDeviceRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RegisterDeviceRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RegisterDeviceRequestValidationError{}
+
+// Validate checks the field values on UnregisterDeviceRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UnregisterDeviceRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UnregisterDeviceRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UnregisterDeviceRequestMultiError, or nil if none found.
+func (m *UnregisterDeviceRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UnregisterDeviceRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if utf8.RuneCountInString(m.GetApp()) > 50 {
+		err := UnregisterDeviceRequestValidationError{
+			field:  "App",
+			reason: "value length must be at most 50 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if l := utf8.RuneCountInString(m.GetToken()); l < 1 || l > 4096 {
+		err := UnregisterDeviceRequestValidationError{
+			field:  "Token",
+			reason: "value length must be between 1 and 4096 runes, inclusive",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if len(errors) > 0 {
+		return UnregisterDeviceRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// UnregisterDeviceRequestMultiError is an error wrapping multiple validation
+// errors returned by UnregisterDeviceRequest.ValidateAll() if the designated
+// constraints aren't met.
+type UnregisterDeviceRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UnregisterDeviceRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UnregisterDeviceRequestMultiError) AllErrors() []error { return m }
+
+// UnregisterDeviceRequestValidationError is the validation error returned by
+// UnregisterDeviceRequest.Validate if the designated constraints aren't met.
+type UnregisterDeviceRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UnregisterDeviceRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UnregisterDeviceRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UnregisterDeviceRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UnregisterDeviceRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UnregisterDeviceRequestValidationError) ErrorName() string {
+	return "UnregisterDeviceRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UnregisterDeviceRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUnregisterDeviceRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UnregisterDeviceRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UnregisterDeviceRequestValidationError{}
+
+// Validate checks the field values on DeviceResponse with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *DeviceResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on DeviceResponse with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in DeviceResponseMultiError,
+// or nil if none found.
+func (m *DeviceResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *DeviceResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Message
+
+	if len(errors) > 0 {
+		return DeviceResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// DeviceResponseMultiError is an error wrapping multiple validation errors
+// returned by DeviceResponse.ValidateAll() if the designated constraints
+// aren't met.
+type DeviceResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m DeviceResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m DeviceResponseMultiError) AllErrors() []error { return m }
+
+// DeviceResponseValidationError is the validation error returned by
+// DeviceResponse.Validate if the designated constraints aren't met.
+type DeviceResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e DeviceResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e DeviceResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e DeviceResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e DeviceResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e DeviceResponseValidationError) ErrorName() string { return "DeviceResponseValidationError" }
+
+// Error satisfies the builtin error interface
+func (e DeviceResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sDeviceResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = DeviceResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = DeviceResponseValidationError{}

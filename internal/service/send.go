@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/gofreego/comms-proxy/api/commsproxy_v1"
+	"github.com/gofreego/comms-proxy/internal/channels"
 	"github.com/gofreego/comms-proxy/internal/models/dao"
 	"github.com/gofreego/goutils/logger"
 )
@@ -50,6 +51,9 @@ func (s *Service) Send(ctx context.Context, req *commsproxy_v1.SendRequest) (*co
 			continue
 		}
 		r := channel.Send(ctx, n, recipients)
+		if ch == commsproxy_v1.Channel_IN_APP {
+			s.mirrorToPush(ctx, req, n, recipients, r.Delivered)
+		}
 		result := &commsproxy_v1.ChannelResult{
 			Channel: ch,
 			Sent:    int32(r.Sent),
@@ -63,4 +67,40 @@ func (s *Service) Send(ctx context.Context, req *commsproxy_v1.SendRequest) (*co
 		results = append(results, result)
 	}
 	return &commsproxy_v1.SendResponse{Results: results, Message: "success"}, nil
+}
+
+// mirrorTimeout bounds a mirrored push's delivery, which outlives the request.
+const mirrorTimeout = 2 * time.Minute
+
+// mirrorToPush also pushes an in-app notification, when push is on and set to mirror and the
+// send didn't ask for push itself: to just the profiles whose inbox newly got it, so a
+// deduplicated repeat isn't pushed again. It goes out in the background; the caller doesn't
+// wait on Firebase.
+func (s *Service) mirrorToPush(ctx context.Context, req *commsproxy_v1.SendRequest, n *dao.Notification, recipients []dao.Recipient, delivered map[int64]string) {
+	if s.push == nil || !s.cfg.Push.MirrorInApp || len(delivered) == 0 {
+		return
+	}
+	for _, ch := range req.Channels {
+		if ch == commsproxy_v1.Channel_PUSH {
+			return
+		}
+	}
+	to := make([]dao.Recipient, 0, len(delivered))
+	for _, r := range recipients {
+		if _, ok := delivered[r.ProfileID]; ok {
+			to = append(to, r)
+		}
+	}
+	bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), mirrorTimeout)
+	go func() {
+		defer cancel()
+		logPush(bg, req, s.push.SendDelivered(bg, n, to, delivered))
+	}()
+}
+
+func logPush(ctx context.Context, req *commsproxy_v1.SendRequest, r channels.Result) {
+	if r.Err != nil {
+		logger.Error(ctx, "push (app=%s category=%s): sent %d, skipped %d, failed %d: %v",
+			req.App, req.Category, r.Sent, r.Skipped, r.Failed, r.Err)
+	}
 }

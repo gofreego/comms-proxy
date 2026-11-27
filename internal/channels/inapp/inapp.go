@@ -13,8 +13,8 @@ import (
 // Store saves inbox rows.
 type Store interface {
 	// InsertInAppNotifications stores rows, skipping any whose (app, profile, dedup key) is
-	// already stored, and returns how many were stored.
-	InsertInAppNotifications(ctx context.Context, rows []*dao.InAppNotification) (int, error)
+	// already stored, and returns the ids of those stored.
+	InsertInAppNotifications(ctx context.Context, rows []*dao.InAppNotification) ([]string, error)
 }
 
 type Channel struct {
@@ -26,7 +26,8 @@ func New(store Store) *Channel {
 }
 
 // Send stores one inbox row per recipient with a profile id. Recipients without one, repeats
-// within the request and already-sent dedup keys are skipped.
+// within the request and already-sent dedup keys are skipped. The result's Delivered has each
+// profile stored for, with its inbox row's id.
 func (c *Channel) Send(ctx context.Context, n *dao.Notification, recipients []dao.Recipient) channels.Result {
 	seen := make(map[int64]bool, len(recipients))
 	rows := make([]*dao.InAppNotification, 0, len(recipients))
@@ -58,5 +59,15 @@ func (c *Channel) Send(ctx context.Context, n *dao.Notification, recipients []da
 	if err != nil {
 		return channels.Result{Skipped: skipped, Failed: len(rows), Err: err}
 	}
-	return channels.Result{Sent: stored, Skipped: skipped + len(rows) - stored}
+	profileOf := make(map[string]int64, len(rows))
+	for _, row := range rows {
+		profileOf[row.ID] = row.ProfileID
+	}
+	delivered := make(map[int64]string, len(stored))
+	for _, id := range stored {
+		if p, ok := profileOf[id]; ok {
+			delivered[p] = id
+		}
+	}
+	return channels.Result{Sent: len(stored), Skipped: skipped + len(rows) - len(stored), Delivered: delivered}
 }

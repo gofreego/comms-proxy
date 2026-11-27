@@ -23,4 +23,7 @@ type Result struct {
 	Skipped int
 	Failed  int
 	Err     error
+	// Delivered maps each profile reached to the id of what it got there, for a channel that
+	// knows it (in-app: the inbox row). Nil otherwise.
+	Delivered map[int64]string
 }

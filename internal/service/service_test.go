@@ -17,13 +17,28 @@ type fakeRepo struct {
 	Repository
 	rows    []*dao.InAppNotification
 	failErr error
+	devices []*dao.PushDevice
 }
 
-func (f *fakeRepo) InsertInAppNotifications(_ context.Context, rows []*dao.InAppNotification) (int, error) {
-	if f.failErr != nil {
-		return 0, f.failErr
+func (f *fakeRepo) ListPushDevices(_ context.Context, app string, profiles []int64) ([]*dao.PushDevice, error) {
+	var out []*dao.PushDevice
+	for _, d := range f.devices {
+		for _, p := range profiles {
+			if d.App == app && d.ProfileID == p {
+				out = append(out, d)
+			}
+		}
 	}
-	stored := 0
+	return out, nil
+}
+
+func (f *fakeRepo) DeletePushTokens(context.Context, string, []string) error { return nil }
+
+func (f *fakeRepo) InsertInAppNotifications(_ context.Context, rows []*dao.InAppNotification) ([]string, error) {
+	if f.failErr != nil {
+		return nil, f.failErr
+	}
+	var stored []string
 	for _, row := range rows {
 		dup := false
 		for _, have := range f.rows {
@@ -33,7 +48,7 @@ func (f *fakeRepo) InsertInAppNotifications(_ context.Context, rows []*dao.InApp
 		}
 		if !dup {
 			f.rows = append(f.rows, row)
-			stored++
+			stored = append(stored, row.ID)
 		}
 	}
 	return stored, nil

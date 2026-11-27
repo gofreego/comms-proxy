@@ -135,6 +135,8 @@ const (
 	Inbox_GetUnreadCount_FullMethodName           = "/commsproxy_v1.Inbox/GetUnreadCount"
 	Inbox_MarkNotificationRead_FullMethodName     = "/commsproxy_v1.Inbox/MarkNotificationRead"
 	Inbox_MarkAllNotificationsRead_FullMethodName = "/commsproxy_v1.Inbox/MarkAllNotificationsRead"
+	Inbox_RegisterDevice_FullMethodName           = "/commsproxy_v1.Inbox/RegisterDevice"
+	Inbox_UnregisterDevice_FullMethodName         = "/commsproxy_v1.Inbox/UnregisterDevice"
 )
 
 // InboxClient is the client API for Inbox service.
@@ -148,6 +150,8 @@ type InboxClient interface {
 	GetUnreadCount(ctx context.Context, in *GetUnreadCountRequest, opts ...grpc.CallOption) (*GetUnreadCountResponse, error)
 	MarkNotificationRead(ctx context.Context, in *MarkNotificationReadRequest, opts ...grpc.CallOption) (*MarkReadResponse, error)
 	MarkAllNotificationsRead(ctx context.Context, in *MarkAllNotificationsReadRequest, opts ...grpc.CallOption) (*MarkReadResponse, error)
+	RegisterDevice(ctx context.Context, in *RegisterDeviceRequest, opts ...grpc.CallOption) (*DeviceResponse, error)
+	UnregisterDevice(ctx context.Context, in *UnregisterDeviceRequest, opts ...grpc.CallOption) (*DeviceResponse, error)
 }
 
 type inboxClient struct {
@@ -198,6 +202,26 @@ func (c *inboxClient) MarkAllNotificationsRead(ctx context.Context, in *MarkAllN
 	return out, nil
 }
 
+func (c *inboxClient) RegisterDevice(ctx context.Context, in *RegisterDeviceRequest, opts ...grpc.CallOption) (*DeviceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeviceResponse)
+	err := c.cc.Invoke(ctx, Inbox_RegisterDevice_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inboxClient) UnregisterDevice(ctx context.Context, in *UnregisterDeviceRequest, opts ...grpc.CallOption) (*DeviceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeviceResponse)
+	err := c.cc.Invoke(ctx, Inbox_UnregisterDevice_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InboxServer is the server API for Inbox service.
 // All implementations must embed UnimplementedInboxServer
 // for forward compatibility.
@@ -209,6 +233,8 @@ type InboxServer interface {
 	GetUnreadCount(context.Context, *GetUnreadCountRequest) (*GetUnreadCountResponse, error)
 	MarkNotificationRead(context.Context, *MarkNotificationReadRequest) (*MarkReadResponse, error)
 	MarkAllNotificationsRead(context.Context, *MarkAllNotificationsReadRequest) (*MarkReadResponse, error)
+	RegisterDevice(context.Context, *RegisterDeviceRequest) (*DeviceResponse, error)
+	UnregisterDevice(context.Context, *UnregisterDeviceRequest) (*DeviceResponse, error)
 	mustEmbedUnimplementedInboxServer()
 }
 
@@ -230,6 +256,12 @@ func (UnimplementedInboxServer) MarkNotificationRead(context.Context, *MarkNotif
 }
 func (UnimplementedInboxServer) MarkAllNotificationsRead(context.Context, *MarkAllNotificationsReadRequest) (*MarkReadResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method MarkAllNotificationsRead not implemented")
+}
+func (UnimplementedInboxServer) RegisterDevice(context.Context, *RegisterDeviceRequest) (*DeviceResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RegisterDevice not implemented")
+}
+func (UnimplementedInboxServer) UnregisterDevice(context.Context, *UnregisterDeviceRequest) (*DeviceResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UnregisterDevice not implemented")
 }
 func (UnimplementedInboxServer) mustEmbedUnimplementedInboxServer() {}
 func (UnimplementedInboxServer) testEmbeddedByValue()               {}
@@ -324,6 +356,42 @@ func _Inbox_MarkAllNotificationsRead_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Inbox_RegisterDevice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegisterDeviceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InboxServer).RegisterDevice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Inbox_RegisterDevice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InboxServer).RegisterDevice(ctx, req.(*RegisterDeviceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Inbox_UnregisterDevice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnregisterDeviceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InboxServer).UnregisterDevice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Inbox_UnregisterDevice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InboxServer).UnregisterDevice(ctx, req.(*UnregisterDeviceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Inbox_ServiceDesc is the grpc.ServiceDesc for Inbox service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -346,6 +414,14 @@ var Inbox_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "MarkAllNotificationsRead",
 			Handler:    _Inbox_MarkAllNotificationsRead_Handler,
+		},
+		{
+			MethodName: "RegisterDevice",
+			Handler:    _Inbox_RegisterDevice_Handler,
+		},
+		{
+			MethodName: "UnregisterDevice",
+			Handler:    _Inbox_UnregisterDevice_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

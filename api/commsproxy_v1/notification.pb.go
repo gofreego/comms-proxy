@@ -22,14 +22,14 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Channel is a medium a notification can go out on. Only IN_APP is delivered today; the others
-// are reserved so callers can already ask for them (they're reported as unavailable).
+// Channel is a medium a notification can go out on. IN_APP and PUSH are delivered today; the
+// others are reserved so callers can already ask for them (they're reported as unavailable).
 type Channel int32
 
 const (
 	Channel_CHANNEL_UNSPECIFIED Channel = 0
 	Channel_IN_APP              Channel = 1 // stored in the recipient's inbox, read in the app
-	Channel_PUSH                Channel = 2
+	Channel_PUSH                Channel = 2 // to the recipient profile's registered devices (Firebase Cloud Messaging)
 	Channel_SMS                 Channel = 3
 	Channel_WHATSAPP            Channel = 4
 	Channel_EMAIL               Channel = 5
@@ -80,6 +80,58 @@ func (x Channel) Number() protoreflect.EnumNumber {
 // Deprecated: Use Channel.Descriptor instead.
 func (Channel) EnumDescriptor() ([]byte, []int) {
 	return file_proto_commsproxy_v1_notification_proto_rawDescGZIP(), []int{0}
+}
+
+type DevicePlatform int32
+
+const (
+	DevicePlatform_DEVICE_PLATFORM_UNSPECIFIED DevicePlatform = 0
+	DevicePlatform_ANDROID                     DevicePlatform = 1
+	DevicePlatform_IOS                         DevicePlatform = 2
+	DevicePlatform_WEB                         DevicePlatform = 3
+)
+
+// Enum value maps for DevicePlatform.
+var (
+	DevicePlatform_name = map[int32]string{
+		0: "DEVICE_PLATFORM_UNSPECIFIED",
+		1: "ANDROID",
+		2: "IOS",
+		3: "WEB",
+	}
+	DevicePlatform_value = map[string]int32{
+		"DEVICE_PLATFORM_UNSPECIFIED": 0,
+		"ANDROID":                     1,
+		"IOS":                         2,
+		"WEB":                         3,
+	}
+)
+
+func (x DevicePlatform) Enum() *DevicePlatform {
+	p := new(DevicePlatform)
+	*p = x
+	return p
+}
+
+func (x DevicePlatform) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DevicePlatform) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_commsproxy_v1_notification_proto_enumTypes[1].Descriptor()
+}
+
+func (DevicePlatform) Type() protoreflect.EnumType {
+	return &file_proto_commsproxy_v1_notification_proto_enumTypes[1]
+}
+
+func (x DevicePlatform) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DevicePlatform.Descriptor instead.
+func (DevicePlatform) EnumDescriptor() ([]byte, []int) {
+	return file_proto_commsproxy_v1_notification_proto_rawDescGZIP(), []int{1}
 }
 
 // Recipient is who a notification is for. Each channel uses the field it needs: IN_APP the
@@ -870,6 +922,163 @@ func (x *MarkReadResponse) GetMessage() string {
 	return ""
 }
 
+type RegisterDeviceRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	App   string                 `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"` // empty: the server's default app
+	// The device's Firebase Cloud Messaging registration token.
+	Token         string         `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	Platform      DevicePlatform `protobuf:"varint,3,opt,name=platform,proto3,enum=commsproxy_v1.DevicePlatform" json:"platform,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterDeviceRequest) Reset() {
+	*x = RegisterDeviceRequest{}
+	mi := &file_proto_commsproxy_v1_notification_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterDeviceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterDeviceRequest) ProtoMessage() {}
+
+func (x *RegisterDeviceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_commsproxy_v1_notification_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterDeviceRequest.ProtoReflect.Descriptor instead.
+func (*RegisterDeviceRequest) Descriptor() ([]byte, []int) {
+	return file_proto_commsproxy_v1_notification_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *RegisterDeviceRequest) GetApp() string {
+	if x != nil {
+		return x.App
+	}
+	return ""
+}
+
+func (x *RegisterDeviceRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *RegisterDeviceRequest) GetPlatform() DevicePlatform {
+	if x != nil {
+		return x.Platform
+	}
+	return DevicePlatform_DEVICE_PLATFORM_UNSPECIFIED
+}
+
+type UnregisterDeviceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	App           string                 `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
+	Token         string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnregisterDeviceRequest) Reset() {
+	*x = UnregisterDeviceRequest{}
+	mi := &file_proto_commsproxy_v1_notification_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnregisterDeviceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnregisterDeviceRequest) ProtoMessage() {}
+
+func (x *UnregisterDeviceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_commsproxy_v1_notification_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnregisterDeviceRequest.ProtoReflect.Descriptor instead.
+func (*UnregisterDeviceRequest) Descriptor() ([]byte, []int) {
+	return file_proto_commsproxy_v1_notification_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UnregisterDeviceRequest) GetApp() string {
+	if x != nil {
+		return x.App
+	}
+	return ""
+}
+
+func (x *UnregisterDeviceRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type DeviceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeviceResponse) Reset() {
+	*x = DeviceResponse{}
+	mi := &file_proto_commsproxy_v1_notification_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeviceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeviceResponse) ProtoMessage() {}
+
+func (x *DeviceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_commsproxy_v1_notification_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeviceResponse.ProtoReflect.Descriptor instead.
+func (*DeviceResponse) Descriptor() ([]byte, []int) {
+	return file_proto_commsproxy_v1_notification_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DeviceResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 var File_proto_commsproxy_v1_notification_proto protoreflect.FileDescriptor
 
 const file_proto_commsproxy_v1_notification_proto_rawDesc = "" +
@@ -941,7 +1150,18 @@ const file_proto_commsproxy_v1_notification_proto_rawDesc = "" +
 	"\x03app\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x182R\x03app\"N\n" +
 	"\x10MarkReadResponse\x12 \n" +
 	"\vunreadCount\x18\x01 \x01(\x05R\vunreadCount\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage*Z\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x99\x01\n" +
+	"\x15RegisterDeviceRequest\x12\x19\n" +
+	"\x03app\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x182R\x03app\x12 \n" +
+	"\x05token\x18\x02 \x01(\tB\n" +
+	"\xfaB\ar\x05\x10\x01\x18\x80 R\x05token\x12C\n" +
+	"\bplatform\x18\x03 \x01(\x0e2\x1d.commsproxy_v1.DevicePlatformB\b\xfaB\x05\x82\x01\x02\x10\x01R\bplatform\"V\n" +
+	"\x17UnregisterDeviceRequest\x12\x19\n" +
+	"\x03app\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x182R\x03app\x12 \n" +
+	"\x05token\x18\x02 \x01(\tB\n" +
+	"\xfaB\ar\x05\x10\x01\x18\x80 R\x05token\"*\n" +
+	"\x0eDeviceResponse\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage*Z\n" +
 	"\aChannel\x12\x17\n" +
 	"\x13CHANNEL_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
@@ -949,7 +1169,12 @@ const file_proto_commsproxy_v1_notification_proto_rawDesc = "" +
 	"\x04PUSH\x10\x02\x12\a\n" +
 	"\x03SMS\x10\x03\x12\f\n" +
 	"\bWHATSAPP\x10\x04\x12\t\n" +
-	"\x05EMAIL\x10\x05B\x11Z\x0f./commsproxy_v1b\x06proto3"
+	"\x05EMAIL\x10\x05*P\n" +
+	"\x0eDevicePlatform\x12\x1f\n" +
+	"\x1bDEVICE_PLATFORM_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aANDROID\x10\x01\x12\a\n" +
+	"\x03IOS\x10\x02\x12\a\n" +
+	"\x03WEB\x10\x03B\x11Z\x0f./commsproxy_v1b\x06proto3"
 
 var (
 	file_proto_commsproxy_v1_notification_proto_rawDescOnce sync.Once
@@ -963,38 +1188,43 @@ func file_proto_commsproxy_v1_notification_proto_rawDescGZIP() []byte {
 	return file_proto_commsproxy_v1_notification_proto_rawDescData
 }
 
-var file_proto_commsproxy_v1_notification_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_commsproxy_v1_notification_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_proto_commsproxy_v1_notification_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_proto_commsproxy_v1_notification_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_proto_commsproxy_v1_notification_proto_goTypes = []any{
 	(Channel)(0),                            // 0: commsproxy_v1.Channel
-	(*Recipient)(nil),                       // 1: commsproxy_v1.Recipient
-	(*SendRequest)(nil),                     // 2: commsproxy_v1.SendRequest
-	(*ChannelResult)(nil),                   // 3: commsproxy_v1.ChannelResult
-	(*SendResponse)(nil),                    // 4: commsproxy_v1.SendResponse
-	(*InAppNotification)(nil),               // 5: commsproxy_v1.InAppNotification
-	(*ListNotificationsRequest)(nil),        // 6: commsproxy_v1.ListNotificationsRequest
-	(*ListNotificationsResponse)(nil),       // 7: commsproxy_v1.ListNotificationsResponse
-	(*GetUnreadCountRequest)(nil),           // 8: commsproxy_v1.GetUnreadCountRequest
-	(*GetUnreadCountResponse)(nil),          // 9: commsproxy_v1.GetUnreadCountResponse
-	(*MarkNotificationReadRequest)(nil),     // 10: commsproxy_v1.MarkNotificationReadRequest
-	(*MarkAllNotificationsReadRequest)(nil), // 11: commsproxy_v1.MarkAllNotificationsReadRequest
-	(*MarkReadResponse)(nil),                // 12: commsproxy_v1.MarkReadResponse
-	nil,                                     // 13: commsproxy_v1.SendRequest.DataEntry
-	nil,                                     // 14: commsproxy_v1.InAppNotification.DataEntry
+	(DevicePlatform)(0),                     // 1: commsproxy_v1.DevicePlatform
+	(*Recipient)(nil),                       // 2: commsproxy_v1.Recipient
+	(*SendRequest)(nil),                     // 3: commsproxy_v1.SendRequest
+	(*ChannelResult)(nil),                   // 4: commsproxy_v1.ChannelResult
+	(*SendResponse)(nil),                    // 5: commsproxy_v1.SendResponse
+	(*InAppNotification)(nil),               // 6: commsproxy_v1.InAppNotification
+	(*ListNotificationsRequest)(nil),        // 7: commsproxy_v1.ListNotificationsRequest
+	(*ListNotificationsResponse)(nil),       // 8: commsproxy_v1.ListNotificationsResponse
+	(*GetUnreadCountRequest)(nil),           // 9: commsproxy_v1.GetUnreadCountRequest
+	(*GetUnreadCountResponse)(nil),          // 10: commsproxy_v1.GetUnreadCountResponse
+	(*MarkNotificationReadRequest)(nil),     // 11: commsproxy_v1.MarkNotificationReadRequest
+	(*MarkAllNotificationsReadRequest)(nil), // 12: commsproxy_v1.MarkAllNotificationsReadRequest
+	(*MarkReadResponse)(nil),                // 13: commsproxy_v1.MarkReadResponse
+	(*RegisterDeviceRequest)(nil),           // 14: commsproxy_v1.RegisterDeviceRequest
+	(*UnregisterDeviceRequest)(nil),         // 15: commsproxy_v1.UnregisterDeviceRequest
+	(*DeviceResponse)(nil),                  // 16: commsproxy_v1.DeviceResponse
+	nil,                                     // 17: commsproxy_v1.SendRequest.DataEntry
+	nil,                                     // 18: commsproxy_v1.InAppNotification.DataEntry
 }
 var file_proto_commsproxy_v1_notification_proto_depIdxs = []int32{
-	1,  // 0: commsproxy_v1.SendRequest.recipients:type_name -> commsproxy_v1.Recipient
+	2,  // 0: commsproxy_v1.SendRequest.recipients:type_name -> commsproxy_v1.Recipient
 	0,  // 1: commsproxy_v1.SendRequest.channels:type_name -> commsproxy_v1.Channel
-	13, // 2: commsproxy_v1.SendRequest.data:type_name -> commsproxy_v1.SendRequest.DataEntry
+	17, // 2: commsproxy_v1.SendRequest.data:type_name -> commsproxy_v1.SendRequest.DataEntry
 	0,  // 3: commsproxy_v1.ChannelResult.channel:type_name -> commsproxy_v1.Channel
-	3,  // 4: commsproxy_v1.SendResponse.results:type_name -> commsproxy_v1.ChannelResult
-	14, // 5: commsproxy_v1.InAppNotification.data:type_name -> commsproxy_v1.InAppNotification.DataEntry
-	5,  // 6: commsproxy_v1.ListNotificationsResponse.notifications:type_name -> commsproxy_v1.InAppNotification
-	7,  // [7:7] is the sub-list for method output_type
-	7,  // [7:7] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	4,  // 4: commsproxy_v1.SendResponse.results:type_name -> commsproxy_v1.ChannelResult
+	18, // 5: commsproxy_v1.InAppNotification.data:type_name -> commsproxy_v1.InAppNotification.DataEntry
+	6,  // 6: commsproxy_v1.ListNotificationsResponse.notifications:type_name -> commsproxy_v1.InAppNotification
+	1,  // 7: commsproxy_v1.RegisterDeviceRequest.platform:type_name -> commsproxy_v1.DevicePlatform
+	8,  // [8:8] is the sub-list for method output_type
+	8,  // [8:8] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_proto_commsproxy_v1_notification_proto_init() }
@@ -1007,8 +1237,8 @@ func file_proto_commsproxy_v1_notification_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_commsproxy_v1_notification_proto_rawDesc), len(file_proto_commsproxy_v1_notification_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   14,
+			NumEnums:      2,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

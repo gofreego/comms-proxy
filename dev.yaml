@@ -27,5 +27,13 @@ Repository:
     ConnMaxIdleTime: 5m
 Service:
   DefaultApp: zshala
+  # Push notifications through Firebase Cloud Messaging. Needs the Firebase project's service
+  # account key (JSON): CredentialsFile (a path) or CredentialsJSON (inline). Never commit it.
+  Push:
+    Enabled: false
+    ProjectID: ""
+    CredentialsFile: ""
+    AndroidChannel: updates
+    MirrorInApp: true
 Debug:
   Enabled: true

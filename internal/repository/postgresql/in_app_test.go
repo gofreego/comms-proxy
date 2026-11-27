@@ -43,16 +43,16 @@ func TestInAppNotifications(t *testing.T) {
 		row("00000000-0000-0000-0000-000000000002", 7, "", 200),
 		row("00000000-0000-0000-0000-000000000003", 8, "quiz:1", 100),
 	})
-	if err != nil || stored != 3 {
-		t.Fatalf("stored %d, %v; want 3", stored, err)
+	if err != nil || len(stored) != 3 {
+		t.Fatalf("stored %v, %v; want 3", stored, err)
 	}
 	// The same dedup key for profile 7 again is skipped; no key never dedups.
 	stored, err = r.InsertInAppNotifications(ctx, []*dao.InAppNotification{
 		row("00000000-0000-0000-0000-000000000004", 7, "quiz:1", 300),
 		row("00000000-0000-0000-0000-000000000005", 7, "", 400),
 	})
-	if err != nil || stored != 1 {
-		t.Fatalf("stored %d, %v; want 1", stored, err)
+	if err != nil || len(stored) != 1 || stored[0] != "00000000-0000-0000-0000-000000000005" {
+		t.Fatalf("stored %v, %v; want just ...005", stored, err)
 	}
 
 	list, err := r.ListInAppNotifications(ctx, "zshala", 7, false, 10, 0)

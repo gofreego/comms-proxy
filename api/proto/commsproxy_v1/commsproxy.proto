@@ -10,7 +10,7 @@ option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
     info: {
         title: "comms-proxy";
         version: "1.0";
-        description: "Sends notifications over one or more channels (in-app today; push, SMS, WhatsApp and email later) and serves each user's in-app inbox.";
+        description: "Sends notifications over one or more channels (in-app and push today; SMS, WhatsApp and email later) and serves each user's in-app inbox.";
     };
 };
 
@@ -66,6 +66,30 @@ service Inbox {
         option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
             tags: "Inbox"
             summary: "Mark all my notifications read"
+        };
+    }
+
+    rpc RegisterDevice (RegisterDeviceRequest) returns (DeviceResponse) {
+        option (google.api.http) = {
+            post: "/comms-proxy/v1/devices"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "Devices"
+            summary: "Get push notifications on this device"
+            description: "Saves the device's push token for the calling profile. A token is one device: registering it again (e.g. after switching profile) moves it to the caller."
+        };
+    }
+
+    rpc UnregisterDevice (UnregisterDeviceRequest) returns (DeviceResponse) {
+        option (google.api.http) = {
+            post: "/comms-proxy/v1/devices/unregister"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "Devices"
+            summary: "Stop push notifications on this device"
+            description: "On sign-out. No-op if the token isn't registered to the caller."
         };
     }
 }

@@ -2,7 +2,7 @@
   "swagger": "2.0",
   "info": {
     "title": "comms-proxy",
-    "description": "Sends notifications over one or more channels (in-app today; push, SMS, WhatsApp and email later) and serves each user's in-app inbox.",
+    "description": "Sends notifications over one or more channels (in-app and push today; SMS, WhatsApp and email later) and serves each user's in-app inbox.",
     "version": "1.0"
   },
   "tags": [
@@ -20,6 +20,74 @@
     "application/json"
   ],
   "paths": {
+    "/comms-proxy/v1/devices": {
+      "post": {
+        "summary": "Get push notifications on this device",
+        "description": "Saves the device's push token for the calling profile. A token is one device: registering it again (e.g. after switching profile) moves it to the caller.",
+        "operationId": "Inbox_RegisterDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/commsproxy_v1DeviceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/commsproxy_v1RegisterDeviceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/comms-proxy/v1/devices/unregister": {
+      "post": {
+        "summary": "Stop push notifications on this device",
+        "description": "On sign-out. No-op if the token isn't registered to the caller.",
+        "operationId": "Inbox_UnregisterDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/commsproxy_v1DeviceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/commsproxy_v1UnregisterDeviceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
     "/comms-proxy/v1/notifications": {
       "get": {
         "summary": "List my notifications",
@@ -194,7 +262,7 @@
         "EMAIL"
       ],
       "default": "CHANNEL_UNSPECIFIED",
-      "description": "Channel is a medium a notification can go out on. Only IN_APP is delivered today; the others\nare reserved so callers can already ask for them (they're reported as unavailable).\n\n - IN_APP: stored in the recipient's inbox, read in the app"
+      "description": "Channel is a medium a notification can go out on. IN_APP and PUSH are delivered today; the\nothers are reserved so callers can already ask for them (they're reported as unavailable).\n\n - IN_APP: stored in the recipient's inbox, read in the app\n - PUSH: to the recipient profile's registered devices (Firebase Cloud Messaging)"
     },
     "commsproxy_v1ChannelResult": {
       "type": "object",
@@ -220,6 +288,24 @@
         }
       },
       "description": "ChannelResult is how one channel did. Recipients are counted once each: sent, skipped\n(nothing to reach them by on this channel, or a duplicate) or failed."
+    },
+    "commsproxy_v1DevicePlatform": {
+      "type": "string",
+      "enum": [
+        "DEVICE_PLATFORM_UNSPECIFIED",
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "default": "DEVICE_PLATFORM_UNSPECIFIED"
+    },
+    "commsproxy_v1DeviceResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
     },
     "commsproxy_v1GetUnreadCountResponse": {
       "type": "object",
@@ -330,6 +416,22 @@
       },
       "description": "Recipient is who a notification is for. Each channel uses the field it needs: IN_APP the\nprofile id; SMS/WHATSAPP the phone; EMAIL the email. A recipient missing a channel's field is\nskipped on that channel."
     },
+    "commsproxy_v1RegisterDeviceRequest": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": "string",
+          "title": "empty: the server's default app"
+        },
+        "token": {
+          "type": "string",
+          "description": "The device's Firebase Cloud Messaging registration token."
+        },
+        "platform": {
+          "$ref": "#/definitions/commsproxy_v1DevicePlatform"
+        }
+      }
+    },
     "commsproxy_v1SendResponse": {
       "type": "object",
       "properties": {
@@ -341,6 +443,17 @@
           }
         },
         "message": {
+          "type": "string"
+        }
+      }
+    },
+    "commsproxy_v1UnregisterDeviceRequest": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "token": {
           "type": "string"
         }
       }

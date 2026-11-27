@@ -4,12 +4,12 @@ package commsproxy_v1;
 import "validate/validate.proto";
 option go_package = "./commsproxy_v1";
 
-// Channel is a medium a notification can go out on. Only IN_APP is delivered today; the others
-// are reserved so callers can already ask for them (they're reported as unavailable).
+// Channel is a medium a notification can go out on. IN_APP and PUSH are delivered today; the
+// others are reserved so callers can already ask for them (they're reported as unavailable).
 enum Channel {
     CHANNEL_UNSPECIFIED = 0;
     IN_APP = 1;   // stored in the recipient's inbox, read in the app
-    PUSH = 2;
+    PUSH = 2;     // to the recipient profile's registered devices (Firebase Cloud Messaging)
     SMS = 3;
     WHATSAPP = 4;
     EMAIL = 5;
@@ -108,4 +108,29 @@ message MarkAllNotificationsReadRequest {
 message MarkReadResponse {
     int32 unreadCount = 1; // what's left unread
     string message = 2;
+}
+
+// ---------- Devices (push tokens) ----------
+
+enum DevicePlatform {
+    DEVICE_PLATFORM_UNSPECIFIED = 0;
+    ANDROID = 1;
+    IOS = 2;
+    WEB = 3;
+}
+
+message RegisterDeviceRequest {
+    string app = 1 [(validate.rules).string.max_len = 50]; // empty: the server's default app
+    // The device's Firebase Cloud Messaging registration token.
+    string token = 2 [(validate.rules).string = {min_len: 1, max_len: 4096}];
+    DevicePlatform platform = 3 [(validate.rules).enum.defined_only = true];
+}
+
+message UnregisterDeviceRequest {
+    string app = 1 [(validate.rules).string.max_len = 50];
+    string token = 2 [(validate.rules).string = {min_len: 1, max_len: 4096}];
+}
+
+message DeviceResponse {
+    string message = 1;
 }

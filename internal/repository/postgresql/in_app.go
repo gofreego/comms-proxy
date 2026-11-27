@@ -13,10 +13,10 @@ import (
 const inAppColumns = `id, app, profile_id, category, title, body, link, image_url, data, dedup_key, created_at, read_at`
 
 // InsertInAppNotifications stores rows in one statement. A row whose (app, profile, dedup key)
-// is already stored is skipped; it returns how many were stored.
-func (r *Repository) InsertInAppNotifications(ctx context.Context, rows []*dao.InAppNotification) (int, error) {
+// is already stored is skipped; it returns the ids of the rows stored.
+func (r *Repository) InsertInAppNotifications(ctx context.Context, rows []*dao.InAppNotification) ([]string, error) {
 	if len(rows) == 0 {
-		return 0, nil
+		return nil, nil
 	}
 	n := len(rows)
 	ids, apps, categories, titles := make([]string, n), make([]string, n), make([]string, n), make([]string, n)
@@ -25,7 +25,7 @@ func (r *Repository) InsertInAppNotifications(ctx context.Context, rows []*dao.I
 	for i, row := range rows {
 		data, err := json.Marshal(row.Data)
 		if err != nil {
-			return 0, fmt.Errorf("failed to encode notification data: %w", err)
+			return nil, fmt.Errorf("failed to encode notification data: %w", err)
 		}
 		if row.Data == nil {
 			data = []byte("{}")
@@ -34,23 +34,33 @@ func (r *Repository) InsertInAppNotifications(ctx context.Context, rows []*dao.I
 		bodies[i], links[i], images[i], datas[i], dedups[i], created[i] = row.Body, row.Link, row.ImageURL, string(data), row.DedupKey, row.CreatedAt
 	}
 
-	res, err := r.conn.ExecContext(ctx, `
+	result, err := r.conn.QueryContext(ctx, `
 		INSERT INTO in_app_notifications (id, app, profile_id, category, title, body, link, image_url, data, dedup_key, created_at)
 		SELECT id::uuid, app, profile_id, category, title, body, link, image_url, data::jsonb, dedup_key, created_at
 		FROM unnest($1::text[], $2::text[], $3::bigint[], $4::text[], $5::text[], $6::text[], $7::text[],
 			$8::text[], $9::text[], $10::text[], $11::bigint[])
 			AS t(id, app, profile_id, category, title, body, link, image_url, data, dedup_key, created_at)
-		ON CONFLICT (app, profile_id, dedup_key) WHERE dedup_key <> '' DO NOTHING`,
+		ON CONFLICT (app, profile_id, dedup_key) WHERE dedup_key <> '' DO NOTHING
+		RETURNING id::text`,
 		pq.Array(ids), pq.Array(apps), pq.Array(profiles), pq.Array(categories), pq.Array(titles), pq.Array(bodies),
 		pq.Array(links), pq.Array(images), pq.Array(datas), pq.Array(dedups), pq.Array(created))
 	if err != nil {
-		return 0, fmt.Errorf("failed to insert in-app notifications: %w", err)
+		return nil, fmt.Errorf("failed to insert in-app notifications: %w", err)
 	}
-	stored, err := res.RowsAffected()
-	if err != nil {
-		return 0, fmt.Errorf("failed to count inserted notifications: %w", err)
+	defer result.Close()
+
+	stored := make([]string, 0, n)
+	for result.Next() {
+		var id string
+		if err := result.Scan(&id); err != nil {
+			return nil, fmt.Errorf("failed to read inserted notification: %w", err)
+		}
+		stored = append(stored, id)
 	}
-	return int(stored), nil
+	if err := result.Err(); err != nil {
+		return nil, fmt.Errorf("failed to insert in-app notifications: %w", err)
+	}
+	return stored, nil
 }
 
 func (r *Repository) ListInAppNotifications(ctx context.Context, app string, profileID int64, unreadOnly bool, limit, offset int) ([]*dao.InAppNotification, error) {
